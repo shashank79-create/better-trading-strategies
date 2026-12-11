@@ -1,5 +1,3 @@
-# Financial Machine-Learning Research Project
-
 A student research project auditing a published DBN stock-trading study and testing whether alternative market, accounting, risk, and news-based methods add value over matched buy-and-hold benchmarks.
 
 ## Current conclusion
