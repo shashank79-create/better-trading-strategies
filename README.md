@@ -47,11 +47,3 @@ Some scripts retrieve data over the network and may depend on local packages or 
 The package includes 16 ETF price CSVs retrieved from Yahoo Finance and a public SEC ticker map. The project records provenance and hashes, but this repository does not assert that third-party data may be redistributed publicly. Check the source terms and your institution's rules before publishing the Git repository. The original instructor PDFs, EPS workbook, broad stock archive, and user-supplied CSV archive are not copied into this repository; see `inputs/README.md` for the source filenames and supplied locations. Those paths are machine-specific and should be replaced with appropriate relative paths or omitted before a public release.
 
 No CRSP/WRDS or Sharadar licensed data are included. No API keys or credentials are required by the deliverables as currently packaged. Do not add credentials, private account information, or restricted datasets to Git.
-
-## Contributors and provenance
-
-- **OpenCode:** full package under `research/opencode_research/`, with its own README, protocols, source scripts, outputs, and SHA-256 publication manifest.
-- **Codex:** review report and audit copy under `research/codex/`; report-generation script under `tools/`.
-- **Claude:** no separate Claude-produced files were found in the shared project workspace when this repository was assembled. `research/claude/README.md` records that status; add an exported artifact there only after verifying its source and provenance.
-
-This is a local Git-ready folder. No remote has been configured and nothing has been pushed.
