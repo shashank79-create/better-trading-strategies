@@ -1,0 +1,44 @@
+{
+  "model_self_tests": {
+    "brute_force_posterior_and_pairwise": true,
+    "prefix_filter_invariance": true,
+    "EM_likelihood_and_row_sums": true,
+    "next_open_execution_and_cost": true
+  },
+  "verdict": {
+    "primary 2020": {
+      "bh": 35.322307563390105,
+      "lt": 20.9352572780258,
+      "mt": 1.5067056349360246,
+      "F1_bh_ge_lt": true,
+      "F2_bh_ge_mt": true,
+      "falsified": true
+    },
+    "walk-forward": {
+      "bh": 29.01276477675506,
+      "lt": 3.7754235935043408,
+      "mt": 6.928224014445712,
+      "F1_bh_ge_lt": true,
+      "F2_bh_ge_mt": true,
+      "falsified": true
+    }
+  },
+  "sha256": {
+    "C:\\Users\\shashank\\OneDrive\\Desktop\\pr project file\\daily_prices.xls": "d60a02a74f3f5ed26410c7d00011607c556fb6db9877ebb0b5ca95519c67e358",
+    "C:\\Users\\shashank\\OneDrive\\Desktop\\pr project file\\quarterly_eps(2).xlsx": "cb85adbf3fc73b749702f633b1aef2fb1362ea17468b5837789d4d0f7c5c09a1",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\AAPL_0000320193.json": "73a86c6aedc31f77cac2ea4df5f80f0b3bd7e6eb58bb4e01444fbedf3afb9c43",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\ADBE_0000796343.json": "86a5689aa9aa7b0f9e95be21b48b0305376e014c8dbf3b8bb3b4b131f1b6a0c4",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\BLK_new_0002012383.json": "1626ac1989e2ec7baffb7d327f26bc2484865455f73e1d21058d678971cef0c6",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\BLK_old_0001364742.json": "a23441fcb996d7ea4f7290dced87bc7644542fa8b55977b388c20f9f2f6c3f8b",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\COST_0000909832.json": "b675ced201b27ede2b0d26ca6fd873befe96a1afa9679339a2d0b964187dcdff",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\HD_0000354950.json": "aaf03befa1695d87ce1252bc08ca278b65be63782e46dc0b2858aab7a32c1be2",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\MA_0001141391.json": "78082e9cbae91bfa8c1480d214bd20c8d35fcbbcc72d71eaf01739c48b1e9511",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\MCD_0000063908.json": "0394e814d75510be107679b026e2df6e5d02d4f2029166911aa4924f9556681f",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\NVDA_0001045810.json": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\UNH_0000731766.json": "6c9dff59732b7c597542b2d5eadaae0313ca0de03defdba2c00203e693632d76",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\ITUB_0001132597.json": "6b92513146b5fb1e430ba7dfd03810a8c037048caf8cb1dfcd26a7c326a1d9aa",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\NTES_0001110646.json": "03ed93bf459aaa2aa101c99a9c39e89213e80f6d13a908c8fc72f7c4ac6b755c",
+    "C:\\Users\\shashank\\Documents\\Codex\\2026-10-09\\files-mentioned-by-the-user-finalized\\work\\sec_companyfacts\\SAN_0000891478.json": "13b500c113c078605a6244a53ddee26f98598a7bd44001bb6dd5ce5ca2258f66"
+  },
+  "protocol": "research/config/PROTOCOL_v2.0_DBN_PIT_FROZEN.md"
+}

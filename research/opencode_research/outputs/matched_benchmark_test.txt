@@ -1,0 +1,49 @@
+﻿================================================================================================================
+R2_6040  vs  MATCHED EQUAL-WEIGHT BUY-AND-HOLD   (frozen rules, unchanged)
+================================================================================================================
+window: 2019-01-02 -> 2026-10-16   (the study holdout - ALREADY CONSUMED)
+
+ cost bp    R2 cum%  R2 CAGR%   R2 DD%   R2 Shp |  EWBH cum%  EWBH CAGR%  EWBH DD%  EWBH Shp |  cum diff pp
+----------------------------------------------------------------------------------------------------------------
+      10     125.04     10.98   -22.35    0.988 |     115.72       10.38    -21.55     0.936 |         9.33
+      25     124.91     10.97   -22.36    0.987 |     115.72       10.38    -21.55     0.936 |         9.20
+      50     124.70     10.96   -22.37    0.986 |     115.72       10.38    -21.55     0.936 |         8.98
+
+----------------------------------------------------------------------------------------------------------------
+PAIRED STATIONARY BLOCK BOOTSTRAP  (mean block 126d, 10,000 draws)
+----------------------------------------------------------------------------------------------------------------
+  R2 minus EW-BH, mean daily return difference 90% CI : [-0.7818, +1.1962] bp/day
+  -> the interval STRADDLES zero
+
+----------------------------------------------------------------------------------------------------------------
+PER-CALENDAR-YEAR NET RETURN, 10 bp  (does one year drive it?)
+----------------------------------------------------------------------------------------------------------------
+      R2_6040  EW_BH  R2 - EW  R2 wins
+2019    22.60  19.23     3.37     True
+2020    16.25  10.29     5.95     True
+2021    15.67  13.14     2.53     True
+2022   -16.73 -13.82    -2.91    False
+2023    17.42  14.20     3.21     True
+2024    14.70  10.03     4.66     True
+2025    14.38  19.33    -4.94    False
+2026     6.42  12.19    -5.77    False
+
+  R2 beat EW-BH in 5 of 8 calendar years (62%)
+
+----------------------------------------------------------------------------------------------------------------
+WHAT IS DRIVING IT
+----------------------------------------------------------------------------------------------------------------
+  R2 holds 60% SPY.  EW-BH holds 1/16 = 6.25% SPY.
+  Over this window SPY returned +251.92% while the equal-weighted 16-asset basket
+  returned +115.50%, because the basket contains BIL (T-bills), SHY, GSG (-1.38% CAGR
+  over its life) and DBC (2.77%).
+
+  So R2's edge over EW-BH is mostly a LARGER WEIGHT ON THE ASSET THAT WON.
+  Ex ante that is a defensible balanced allocation; ex post it is hindsight-favourable.
+
+  And it is benchmark-dependent:
+     R2_6040 vs EW-16 BH : +9.33 pp   (WIN)
+     but SPY BH alone    : 251.92%  vs R2 125.04%  = -126.87 pp   (LOSS)
+
+  Cost robustness of the R2 edge: +9.33 / +9.20 / +8.98 pp at 10/25/50 bp.
+  The edge is cost-robust but statistically indistinguishable from zero.

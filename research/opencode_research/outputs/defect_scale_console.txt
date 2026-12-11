@@ -1,0 +1,28 @@
+[11:33:46] loaded 10_dbn_pit_falsification.py (extraction reused verbatim)
+[11:33:46] ticker map reused from cache (799,264 bytes)
+[11:33:46] systematic sample: every 40th CIK -> 201 candidates
+[11:33:46] resuming: 66 candidates already measured
+[11:33:53]   70/201  MFG     excluded
+[11:34:06]   80/201  REEMF   included
+[11:34:17]   90/201  SRTS    included
+[11:34:30]   100/201  EVTC    included
+[11:34:44]   110/201  SFCX    included
+[11:34:57]   120/201  KCRD    included
+[11:35:08]   130/201  FUTU    excluded
+[11:35:22]   140/201  LCID    included
+[11:35:34]   150/201  GNS     excluded
+[11:35:44]   160/201  INGM    included
+[11:35:54]   170/201  STLRF   excluded
+[11:36:04]   180/201  GMTL    excluded
+[11:36:12]   190/201  ARTCW   excluded
+[11:36:19]   200/201  SBRTY   excluded
+[11:36:19] 
+[11:36:19] included 119 of 201 candidates (59.2%); failed 0
+[11:36:19] pooled direct-tag share: 3313.0/3982.0 = 83.20%
+[11:36:19] median company direct-tag share: 75.00%
+[11:36:19] companies with <100% direct tags: 110/119
+[11:36:19] median lag ratio (naive/first): 9.96
+[11:36:19] companies with >=1 non-split restatement: 67
+[11:36:19] companies with >=1 recovered split: 44; total splits 90
+[11:36:19] companies with (end,filed) collisions: 114; total periods a naive de-dup would delete: 4659
+[11:36:19] wrote defect_scale_by_company.csv

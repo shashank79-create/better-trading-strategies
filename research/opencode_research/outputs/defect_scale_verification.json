@@ -1,0 +1,21 @@
+{
+  "n_candidates": 201,
+  "n_downloaded": 201,
+  "n_failed": 0,
+  "n_excluded": 82,
+  "n_included": 119,
+  "exclusion_reasons": {
+    "no USD/shares EPS facts": 40,
+    "no companyfacts endpoint": 22,
+    "fewer than 8 distinct periods": 20
+  },
+  "failure_reasons": {},
+  "ticker_file_sha256": "bbffa40adbea620bba590da9a193ea14b21bfc04992f102549a2688d4e7d32df",
+  "units_seen": {
+    "USD/shares": 6186,
+    "JPY/shares": 73,
+    "CNY/shares": 73,
+    "HKD": 6,
+    "HKD/shares": 34
+  }
+}

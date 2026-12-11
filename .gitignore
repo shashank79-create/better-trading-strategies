@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+!research/opencode_research/src/__pycache__/
+!research/opencode_research/src/__pycache__/*.pyc
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.tmp
+*.log.tmp
+*render*/

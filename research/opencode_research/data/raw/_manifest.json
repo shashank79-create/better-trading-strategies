@@ -1,0 +1,135 @@
+{
+  "start": "2003-01-01",
+  "end": "2026-10-17",
+  "assets": [
+    {
+      "ticker": "SPY",
+      "description": "US large-cap equity",
+      "file": "SPY.csv",
+      "bytes": 711763,
+      "sha256": "715a5ecf3b89c059",
+      "rows": 5986
+    },
+    {
+      "ticker": "QQQ",
+      "description": "US large-cap growth equity",
+      "file": "QQQ.csv",
+      "bytes": 709048,
+      "sha256": "bdd2eed32c20be68",
+      "rows": 5986
+    },
+    {
+      "ticker": "IWM",
+      "description": "US small-cap equity",
+      "file": "IWM.csv",
+      "bytes": 708198,
+      "sha256": "1cd06ad13052c0b8",
+      "rows": 5986
+    },
+    {
+      "ticker": "EFA",
+      "description": "Developed ex-US equity",
+      "file": "EFA.csv",
+      "bytes": 701213,
+      "sha256": "0ae613f52db48194",
+      "rows": 5986
+    },
+    {
+      "ticker": "EEM",
+      "description": "Emerging-market equity",
+      "file": "EEM.csv",
+      "bytes": 702804,
+      "sha256": "eafb6c8fa0ffa416",
+      "rows": 5916
+    },
+    {
+      "ticker": "VGK",
+      "description": "Developed-Europe equity",
+      "file": "VGK.csv",
+      "bytes": 631764,
+      "sha256": "c1ec626b3f6909c4",
+      "rows": 5436
+    },
+    {
+      "ticker": "TLT",
+      "description": "US long Treasuries",
+      "file": "TLT.csv",
+      "bytes": 702585,
+      "sha256": "51b59ea4c63a4bd7",
+      "rows": 5986
+    },
+    {
+      "ticker": "IEF",
+      "description": "US intermediate Treasuries",
+      "file": "IEF.csv",
+      "bytes": 697093,
+      "sha256": "c3743fbf25c8f3d1",
+      "rows": 5986
+    },
+    {
+      "ticker": "LQD",
+      "description": "US investment-grade credit",
+      "file": "LQD.csv",
+      "bytes": 706443,
+      "sha256": "ed70dd7e46dcb1cb",
+      "rows": 5986
+    },
+    {
+      "ticker": "HYG",
+      "description": "US high-yield credit",
+      "file": "HYG.csv",
+      "bytes": 563549,
+      "sha256": "5648b4f581a5ea5e",
+      "rows": 4912
+    },
+    {
+      "ticker": "VNQ",
+      "description": "US REITs",
+      "file": "VNQ.csv",
+      "bytes": 639471,
+      "sha256": "292b2e711d1656ef",
+      "rows": 5548
+    },
+    {
+      "ticker": "GLD",
+      "description": "Gold",
+      "file": "GLD.csv",
+      "bytes": 650743,
+      "sha256": "68bf97e52daf9c93",
+      "rows": 5512
+    },
+    {
+      "ticker": "DBC",
+      "description": "Broad commodity basket",
+      "file": "DBC.csv",
+      "bytes": 616655,
+      "sha256": "4c98d88c21da1eec",
+      "rows": 5207
+    },
+    {
+      "ticker": "GSG",
+      "description": "S&P GSCI commodity index",
+      "file": "GSG.csv",
+      "bytes": 592865,
+      "sha256": "26101d54f91ed6e3",
+      "rows": 5092
+    },
+    {
+      "ticker": "SHY",
+      "description": "US 1-3yr Treasuries (cash proxy)",
+      "file": "SHY.csv",
+      "bytes": 686236,
+      "sha256": "3d556d5a61c14543",
+      "rows": 5986
+    },
+    {
+      "ticker": "BIL",
+      "description": "US 1-3m T-bills (cash proxy)",
+      "file": "BIL.csv",
+      "bytes": 558636,
+      "sha256": "18b62352f7629b89",
+      "rows": 4878
+    }
+  ],
+  "downloaded_utc": "2026-10-16T19:06:42.771808+00:00"
+}

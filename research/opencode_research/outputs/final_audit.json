@@ -1,0 +1,187 @@
+{
+  "n_checks": 36,
+  "n_passed": 36,
+  "failures": [],
+  "checks": [
+    {
+      "label": "primary FILED LT",
+      "value": "20.9",
+      "found": true
+    },
+    {
+      "label": "primary FILED MT",
+      "value": "1.5",
+      "found": true
+    },
+    {
+      "label": "primary FILED BH",
+      "value": "35.3",
+      "found": true
+    },
+    {
+      "label": "primary LT - BH",
+      "value": "-14.39",
+      "found": true
+    },
+    {
+      "label": "primary MT - BH",
+      "value": "-33.8",
+      "found": true
+    },
+    {
+      "label": "walk-forward FILED LT",
+      "value": "3.78",
+      "found": true
+    },
+    {
+      "label": "walk-forward FILED MT",
+      "value": "6.9",
+      "found": true
+    },
+    {
+      "label": "walk-forward FILED BH",
+      "value": "29.0",
+      "found": true
+    },
+    {
+      "label": "walk-forward LT - BH",
+      "value": "-25.2",
+      "found": true
+    },
+    {
+      "label": "walk-forward MT - BH",
+      "value": "-22.08",
+      "found": true
+    },
+    {
+      "label": "BH beats both, years",
+      "value": "7/7",
+      "found": true
+    },
+    {
+      "label": "primary BH mean maxDD",
+      "value": "-33.7",
+      "found": true
+    },
+    {
+      "label": "primary LT mean maxDD",
+      "value": "-8.0",
+      "found": true
+    },
+    {
+      "label": "primary LT mean exposure",
+      "value": "12.4",
+      "found": true
+    },
+    {
+      "label": "annual mean/sd BH",
+      "value": "1.7",
+      "found": true
+    },
+    {
+      "label": "annual mean/sd LT",
+      "value": "0.7",
+      "found": true
+    },
+    {
+      "label": "annual mean/sd MT",
+      "value": "0.8",
+      "found": true
+    },
+    {
+      "label": "IMMEDIATE LT",
+      "value": "3.2",
+      "found": true
+    },
+    {
+      "label": "LAG60 LT",
+      "value": "4.3",
+      "found": true
+    },
+    {
+      "label": "IMMEDIATE MT",
+      "value": "6.8",
+      "found": true
+    },
+    {
+      "label": "LAG60 MT",
+      "value": "6.99",
+      "found": true
+    },
+    {
+      "label": "defect: included companies",
+      "value": "119",
+      "found": true
+    },
+    {
+      "label": "defect: pooled direct share",
+      "value": "83.2",
+      "found": true
+    },
+    {
+      "label": "defect: median direct share",
+      "value": "75.0",
+      "found": true
+    },
+    {
+      "label": "defect: median lag ratio",
+      "value": "10.0",
+      "found": true
+    },
+    {
+      "label": "defect: route-gap share",
+      "value": "13.28",
+      "found": true
+    },
+    {
+      "label": "defect: periods deleted share",
+      "value": "63.57",
+      "found": true
+    },
+    {
+      "label": "momentum net return",
+      "value": "27.7",
+      "found": true
+    },
+    {
+      "label": "momentum matched BH",
+      "value": "31.06",
+      "found": true
+    },
+    {
+      "label": "momentum gap",
+      "value": "-3.3",
+      "found": true
+    },
+    {
+      "label": "section present: ## 5. Results",
+      "value": "## 5. Results",
+      "found": true
+    },
+    {
+      "label": "section present: ## 6. Are the data defects",
+      "value": "## 6. Are the data defects",
+      "found": true
+    },
+    {
+      "label": "section present: ## 7. A second strategy fami",
+      "value": "## 7. A second strategy family",
+      "found": true
+    },
+    {
+      "label": "section present: ## 8. What this study does n",
+      "value": "## 8. What this study does not show",
+      "found": true
+    },
+    {
+      "label": "section present: ## 9. Conclusion",
+      "value": "## 9. Conclusion",
+      "found": true
+    },
+    {
+      "label": "unicode minus used (cosmetic)",
+      "value": "yes",
+      "found": true
+    }
+  ]
+}

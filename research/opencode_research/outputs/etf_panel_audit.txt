@@ -1,0 +1,116 @@
+================================================================================================================
+ETF PANEL AUDIT   downloaded_utc = 2026-10-16T19:06:42.771808+00:00   requested 2003-01-01 -> 2026-10-17
+================================================================================================================
+
+tkr     rows       first        last cols  dups   nan%  <=$0 open OHLCviol maxAbsAdjJump div_days  div_amt
+----------------------------------------------------------------------------------------------------------------
+SPY     5986  2003-01-02  2026-10-16    8     0  0.000          0        1      0.008118       96    99.72
+QQQ     5986  2003-01-02  2026-10-16    8     0  0.000          0        0      0.009578       90    27.58
+IWM     5986  2003-01-02  2026-10-16    8     0  0.000          0        0      0.008662       96    37.66
+EFA     5986  2003-01-02  2026-10-16    8     0  0.000          0        0      0.025556       44    43.10
+EEM     5916  2003-04-14  2026-10-16    8     0  0.000          0        0      0.021361       47    18.01
+VGK     5436  2005-03-10  2026-10-16    8     0  0.000          0        0      0.079678       65    42.89
+TLT     5986  2003-01-02  2026-10-16    8     0  0.000          0        0      0.005316      284    83.13
+IEF     5986  2003-01-02  2026-10-16    8     0  0.000          0        0      0.010009      286    65.43
+LQD     5986  2003-01-02  2026-10-16    8     0  0.000          0        0      0.012710      285   112.39
+HYG     4912  2007-04-11  2026-10-16    8     0  0.000          0        0      0.012031      233   103.49
+VNQ     5548  2004-09-29  2026-10-16    8     0  0.000          0        0      0.027184       88    67.98
+GLD     5512  2004-11-18  2026-10-16    8     0  0.000          0        0      0.000000        0     0.00
+DBC     5207  2006-02-06  2026-10-16    8     0  0.000          0        0      0.053387        9     5.25
+GSG     5092  2006-07-21  2026-10-16    8     0  0.000          0        0      0.000000        0     0.00
+SHY     5986  2003-01-02  2026-10-16    8     0  0.000          0        0      0.006937      285    37.94
+BIL     4878  2007-05-30  2026-10-16    8     0  0.000          0        0      0.004616      128    24.68
+
+Columns present in every file: ['Adj Close', 'Close', 'Dividends', 'High', 'Low', 'Open', 'Stock Splits', 'Volume']
+Union of all columns: ['Adj Close', 'Close', 'Dividends', 'High', 'Low', 'Open', 'Stock Splits', 'Volume']
+
+================================================================================================================
+POINT-IN-TIME UNIVERSE FEASIBILITY (the rule: an ETF enters only once it has history)
+================================================================================================================
+  SPY   first observation 2003-01-02
+  QQQ   first observation 2003-01-02
+  IWM   first observation 2003-01-02
+  EFA   first observation 2003-01-02
+  TLT   first observation 2003-01-02
+  IEF   first observation 2003-01-02
+  LQD   first observation 2003-01-02
+  SHY   first observation 2003-01-02
+  EEM   first observation 2003-04-14
+  VNQ   first observation 2004-09-29
+  GLD   first observation 2004-11-18
+  VGK   first observation 2005-03-10
+  DBC   first observation 2006-02-06
+  GSG   first observation 2006-07-21
+  HYG   first observation 2007-04-11
+  BIL   first observation 2007-05-30
+
+  Balanced panel start (all 16 present): 2007-05-30
+  If the rule is 'asset must have >= 252 prior obs', the usable start for the LAST entrant
+    BIL (2007-05-30) becomes tradable from ~2008-05-29
+
+================================================================================================================
+CORPORATE ACTION INTEGRITY  (does AdjClose/Close step only at dividend events?)
+================================================================================================================
+ETFs do not split in the equity sense, but Yahoo's Adj Close factors can still be wrong.
+  SPY   ratio steps=5924  dividend days=  96  steps WITHOUT a dividend that day=5828  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  QQQ   ratio steps=5915  dividend days=  90  steps WITHOUT a dividend that day=5825  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  IWM   ratio steps=5922  dividend days=  96  steps WITHOUT a dividend that day=5826  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  EFA   ratio steps=5815  dividend days=  44  steps WITHOUT a dividend that day=5771  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  EEM   ratio steps=5747  dividend days=  47  steps WITHOUT a dividend that day=5700  e.g. ['2003-04-15', '2003-04-16', '2003-04-17', '2003-04-21', '2003-04-22']
+  VGK   ratio steps=5359  dividend days=  65  steps WITHOUT a dividend that day=5294  e.g. ['2005-03-14', '2005-03-15', '2005-03-16', '2005-03-18', '2005-03-21']
+  TLT   ratio steps=5935  dividend days= 284  steps WITHOUT a dividend that day=5651  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  IEF   ratio steps=5900  dividend days= 286  steps WITHOUT a dividend that day=5614  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  LQD   ratio steps=5893  dividend days= 285  steps WITHOUT a dividend that day=5608  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  HYG   ratio steps=4814  dividend days= 233  steps WITHOUT a dividend that day=4581  e.g. ['2007-04-12', '2007-04-13', '2007-04-16', '2007-04-17', '2007-04-18']
+  VNQ   ratio steps=5477  dividend days=  88  steps WITHOUT a dividend that day=5389  e.g. ['2004-09-30', '2004-10-01', '2004-10-04', '2004-10-05', '2004-10-06']
+  DBC   ratio steps=4864  dividend days=   9  steps WITHOUT a dividend that day=4855  e.g. ['2006-02-07', '2006-02-08', '2006-02-09', '2006-02-10', '2006-02-13']
+  SHY   ratio steps=5468  dividend days= 285  steps WITHOUT a dividend that day=5183  e.g. ['2003-01-03', '2003-01-06', '2003-01-07', '2003-01-08', '2003-01-09']
+  BIL   ratio steps=3041  dividend days= 128  steps WITHOUT a dividend that day=2913  e.g. ['2007-06-01', '2007-06-04', '2007-06-06', '2007-06-07', '2007-06-08']
+  (blank above = every adjustment step coincides with an ex-dividend date: clean)
+
+================================================================================================================
+RETURN SANITY  (extreme daily moves = the NTES-style anomaly that broke a previous pilot)
+================================================================================================================
+tkr     minRet%   maxRet%  |r|>10%  |r|>20%   worst date  CAGR total%  annvol%
+----------------------------------------------------------------------------------------------------------------
+BIL       -0.39      0.44        0        0   2008-10-13         1.40     0.49
+DBC       -7.94      6.87        0        0   2022-03-09         2.77    19.31
+EEM      -16.17     22.77       13        2   2008-10-15         9.65    27.08
+EFA      -11.16     15.89        6        0   2008-09-29         7.74    20.54
+GLD      -10.27     11.29        2        0   2026-01-30        10.32    18.27
+GSG      -12.08      7.62        3        0   2020-03-09        -1.38    23.47
+HYG       -8.10     12.27        1        0   2008-09-29         4.75    10.81
+IEF       -2.51      3.43        0        0   2020-03-17         3.24     6.76
+IWM      -13.27      9.15        3        0   2020-03-16         9.90    23.55
+LQD       -9.11      9.77        0        0   2008-09-29         4.15     8.33
+QQQ      -11.98     12.16        4        0   2020-03-16        15.85    21.56
+SHY       -0.66      1.00        0        0   2009-06-05         1.92     1.51
+SPY      -10.94     14.52        4        0   2020-03-16        11.34    18.50
+TLT       -6.67      7.52        0        0   2020-03-17         3.15    14.27
+VGK      -11.78     14.19        7        0   2020-03-16         6.26    22.72
+VNQ      -19.51     17.01       20        0   2008-12-01         7.31    28.23
+
+================================================================================================================
+THE BENCHMARK PROBLEM - what 'buy and hold' can mean on this panel
+================================================================================================================
+tkr      CAGR %
+QQQ       15.85
+SPY       11.34
+GLD       10.32
+IWM        9.90
+EEM        9.65
+EFA        7.74
+VNQ        7.31
+VGK        6.26
+HYG        4.75
+LQD        4.15
+IEF        3.24
+TLT        3.15
+DBC        2.77
+SHY        1.92
+BIL        1.40
+GSG       -1.38
+
+  SPY alone (the usual benchmark)          CAGR = 11.34%
+  equal-weight ALL 16 ETFs, held from 2007  CAGR = 6.15%
+  equal-weight ALL 16 ETFs (unfair, different start dates) = 6.15%

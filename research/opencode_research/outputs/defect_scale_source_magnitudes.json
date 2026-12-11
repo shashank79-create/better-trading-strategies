@@ -1,0 +1,40 @@
+{
+  "note": "POST-HOC diagnostic; not predeclared in DEFECT_SCALE_v1.0_FROZEN.md",
+  "screen": "|val| > 1000 * company median |val| AND |val| > 100",
+  "n_companies": 119,
+  "n_companies_affected": 6,
+  "n_implausible_facts": 58,
+  "max_ratio": 55299539.17050692,
+  "examples": [
+    {
+      "ticker": "ICE",
+      "n_implausible": 30,
+      "max_abs": 120000000.0
+    },
+    {
+      "ticker": "KGS",
+      "n_implausible": 1,
+      "max_abs": 495550.0
+    },
+    {
+      "ticker": "PACK",
+      "n_implausible": 19,
+      "max_abs": 27801.44
+    },
+    {
+      "ticker": "GPUS",
+      "n_implausible": 5,
+      "max_abs": 2289.15
+    },
+    {
+      "ticker": "ACFN",
+      "n_implausible": 2,
+      "max_abs": 1990.0
+    },
+    {
+      "ticker": "SXTC",
+      "n_implausible": 1,
+      "max_abs": 4285.66
+    }
+  ]
+}

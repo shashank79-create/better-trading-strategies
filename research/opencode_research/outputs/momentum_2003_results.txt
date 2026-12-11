@@ -1,0 +1,32 @@
+============================================================================================
+PREDECLARED SINGLE TEST — 12-1 momentum, top 4, trend filter
+window 2004-02-02 -> 2007-06-29   costs 10 bp/side primary
+protocol: config/PROTOCOL_v3.0_MOMENTUM_2003_FROZEN.md (frozen before execution)
+============================================================================================
+sessions: 859   (3.41 years)
+
+strategy                bp       cum     CAGR     vol  Sharpe    maxDD  turnover
+MOM_top4_trend          10    27.73%    7.46%  11.06%   0.674  -11.66%      0.42
+MOM_top4_trend          25    24.68%    6.70%  11.07%   0.605  -11.66%      0.42
+MOM_top4_trend          50    19.75%    5.44%  11.10%   0.490  -11.66%      0.42
+matched_BH_EW8          10    31.06%    8.27%   6.83%   1.211   -6.76%      0.00
+EW8_monthly_rebal       10    30.42%    8.12%   6.57%   1.236   -6.66%      1.00
+
+--- per calendar year, net % ---
+         10     25     50     BH    EW
+2004   6.89   6.40   5.60   7.90  8.21
+2005  -0.77  -1.66  -3.14   4.95  5.02
+2006  14.01  13.40  12.40  10.05  9.66
+2007   4.89   4.34   3.42   4.38  3.94
+
+--- cost sensitivity (strategy only) ---
+  cum: 10bp 27.73%  |  25bp 24.68%  |  50bp 19.75%
+
+--- uncertainty: paired daily mean difference, stationary block bootstrap ---
+  mean daily diff -0.15 bp/day
+  90% CI [-1.63, +1.29] bp/day  (20,000 draws, block 126)
+
+============================================================================================
+MATCHED BENCHMARK: +31.06%   STRATEGY: +27.73%   GAP: -3.33 pp
+VERDICT: FAILS to beat matched buy-and-hold
+============================================================================================

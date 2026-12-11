@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>A Point-in-Time Replication and Falsification Test of a Published DBN Trading Rule</title>
+<style>
+@page { size: A4; margin: 20mm 18mm; }
+body { font-family: Georgia, "Times New Roman", serif; font-size: 10.8pt; line-height: 1.55;
+       color: #16181d; max-width: 190mm; margin: 0 auto; padding: 0 6mm; }
+h1 { font-size: 20pt; line-height: 1.25; margin: 0 0 6pt; border-bottom: 2.5pt solid #16181d;
+     padding-bottom: 8pt; }
+h2 { font-size: 13.5pt; margin: 22pt 0 7pt; page-break-after: avoid; border-bottom: 0.5pt solid #c9ccd3;
+     padding-bottom: 3pt; }
+h3 { font-size: 11.4pt; margin: 15pt 0 5pt; page-break-after: avoid; }
+p { margin: 0 0 7.5pt; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 9pt 0 11pt; font-size: 9.3pt;
+        page-break-inside: avoid; font-family: "Segoe UI", Arial, sans-serif; }
+th { background: #eef0f4; font-weight: 600; text-align: left; }
+th, td { border: 0.5pt solid #b9bdc6; padding: 4pt 6pt; vertical-align: top; }
+hr { border: none; border-top: 0.5pt solid #d5d8de; margin: 16pt 0; }
+blockquote { margin: 9pt 0; padding: 6pt 12pt; border-left: 3pt solid #8a909c; background: #f6f7f9;
+             font-size: 10pt; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; background: #f2f3f5;
+       padding: 0.5pt 2.5pt; border-radius: 2pt; }
+pre { background: #f6f7f9; border: 0.5pt solid #d5d8de; padding: 8pt; font-size: 9pt;
+      overflow-x: auto; }
+ul, ol { margin: 0 0 8pt 0; padding-left: 18pt; }
+li { margin-bottom: 3pt; }
+strong { font-weight: 700; }
+@media print { h2 { page-break-before: auto; } }
+</style></head>
+<body>
+<h1>A Point-in-Time Replication and Falsification Test of a Published DBN Trading Rule</h1>
+<p><strong>Prepared 2026-10-20.</strong> All results below are reproducible from the scripts and configs named
+in the Appendix. Every input file is hashed in a verification JSON alongside the run logs.</p>
+<hr />
+<h2>Statement of result</h2>
+<p>The claim under examination is that a dynamic Bayesian network (DBN) trading rule applied to
+quarterly earnings produces higher net cumulative return than buy-and-hold. In the original
+write-up the rule is reported at <strong>+27.78%</strong> (long-only) and <strong>+36.23%</strong> (long/short) against
+<strong>+20.83%</strong> for buy-and-hold.</p>
+<p>This study tests that claim three ways, in increasing order of strength:</p>
+<ol>
+<li><strong>Reproducibility.</strong> The original pipeline, as supplied, does not run and does not compute
+   what it reports. It contains a mis-specified EM step, an omitted transition term, a
+   variance/standard-deviation error, hardcoded result constants, and a conclusion printed as
+   an unconditional string. This is documented in §3.</li>
+<li><strong>A repaired point-in-time test on the paper's own names.</strong> Rebuilding the earnings panel
+   from SEC filing dates, correcting five data defects, and running the model as written, the
+   rule <strong>does not beat matched equal-weight buy-and-hold</strong> on either predeclared window. The
+   shortfall is 14–34 percentage points in the primary window and 22–25 points per year in the
+   seven-year walk-forward. Both frozen falsification criteria are met on both windows (§5).</li>
+<li><strong>A source-level check.</strong> The data defects are not confined to the nine names examined; they
+   are properties of SEC's XBRL feed, measured on a mechanically selected sample of <strong>119</strong>
+   companies (§6). Three of the five are <strong>worse</strong> outside mega-caps — standalone-quarter coverage
+   falls from 89% to a 75% median, route disagreement rises from 1.8% to 13.3%, and the naive
+   de-duplication key would delete <strong>63.6%</strong> of all fiscal periods. A <strong>sixth</strong> defect, found
+   during that run, leaves 6 of 119 companies carrying per-share facts off by up to 55 million
+   times their own median.</li>
+</ol>
+<p><strong>The verdict is falsification, on this universe, under this protocol, on both predeclared
+tests.</strong> The claim is falsified; no assertion is made about the author's intent, and no general
+claim is made that earnings-based trading rules cannot work.</p>
+<p>A <strong>fourth</strong> check, on a different rule family, is in §7: a standard momentum rule, given the one
+piece of price history the project had never used, also failed to beat its matched benchmark — and
+lost to plain equal-weighting of the same assets.</p>
+<p>The single most important substantive finding is negative and somewhat surprising: <strong>the
+look-ahead in the original pipeline is real, and it is not the explanation.</strong> Replacing the
+paper's implicit same-quarter earnings with true SEC filing dates moves the strategy by well
+under one percentage point a year, while the shortfall against buy-and-hold is 22–26 points.
+Even the version most favourable to the paper — look-ahead left in place — loses by a wide
+margin.</p>
+<hr />
+<h2>1. What would count as a win</h2>
+<p>Stated before any test, and repeated because the rest of the document is measured against it:</p>
+<ul>
+<li>Success requires <strong>net cumulative return greater than matched equal-weight buy-and-hold</strong> on
+  a primary untouched chronological test, <strong>and</strong> consistency across predeclared blocks.</li>
+<li>A <strong>positive return that is smaller than the matched benchmark is not a win.</strong> This is the
+  most common way backtests mislead, and it is the specific error the comparison is designed
+  to catch.</li>
+<li>An improvement that appears only in <strong>risk-adjusted</strong> terms must be described as a
+  <strong>risk-management contribution</strong>, never as a return-beating strategy.</li>
+<li>Results from windows that have already been examined are <strong>exploratory findings</strong>. They are
+  never presented as validated out-of-sample performance.</li>
+</ul>
+<p>The "matched" qualifier matters. The original comparison is against a broad index. The
+instructor's rule holds a portfolio of specific stocks, so the fair benchmark is the same
+stocks, equally weighted, bought and held over the same window with the same execution and the
+same costs. Beating a diversified index by tilting into a handful of stocks that happened to
+perform well is not evidence of a rule; it is evidence of the tilt.</p>
+<hr />
+<h2>2. Why a fair test required rebuilding the data</h2>
+<p>The model consumes a price-to-earnings ratio. That makes it a test of <em>when earnings were
+known</em>, and the original pipeline does not model that at all: it repeats a trailing-twelve-month
+earnings figure across every session in the quarter (<code>np.repeat(ttm, NN)</code>), which makes the
+figure available <strong>89–91 days before the quarter even ends</strong>, and 90–135 days before it is
+published once a realistic reporting lag is added. The rule is therefore trading on information
+it could not have had.</p>
+<p>A fair test needs, for every fiscal period, two separate facts:</p>
+<ul>
+<li><strong>the value</strong> — the earnings figure on a consistent accounting basis, and</li>
+<li><strong>the availability date</strong> — the first date a market participant could have seen <em>some</em> valid
+  figure for that period.</li>
+</ul>
+<p>SEC's XBRL company-facts feed provides both, via the <code>filed</code> timestamp on each fact. But it
+provides them through a data model that is hostile to exactly this use, and getting a usable
+panel required finding and fixing five defects. Each is documented in
+<code>research/outputs/PIT_DATA_METHODS.md</code>; the summary is:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defect</th>
+<th>What it does if unfixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A fiscal period reappears in roughly three later filings as a prior-period comparative</td>
+<td>Reporting lag measured at <strong>389 days</strong> instead of 32</td>
+</tr>
+<tr>
+<td>2</td>
+<td>XBRL tags EPS <strong>cumulatively</strong> (Q1 / H1 / 9M / FY), so many quarters have no standalone fact and Q4 essentially never does</td>
+<td>The TTM forms once a year; coverage silently collapses</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Prices are retroactively split-adjusted; as-filed EPS is not</td>
+<td><code>Close/TTM</code> wrong by the split factor — <strong>$22.41/share</strong> on Apple</td>
+</tr>
+<tr>
+<td>4</td>
+<td>De-duplicating on <code>(end, filed)</code> deletes one of a quarter and its half-year, which share an end date</td>
+<td><strong>~40%</strong> of standalone quarters silently discarded</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Mixing accounting vintages within a fiscal year (Apple's FY2009 Q1 and Q2 were never tagged as filed, only as later restatements)</td>
+<td><strong>7.5×</strong> error in one quarter's earnings</td>
+</tr>
+</tbody>
+</table>
+<p>None of these is exotic. Defects 1 and 4 are ordinary keying mistakes. Defect 2 is a property
+of the XBRL standard that any consumer must handle. Defect 3 is the classic split-adjustment
+trap. Defect 5 is the subtle one, and it is the reason the panel uses each period's <strong>latest</strong>
+vintage rather than its first: the first-vintage approach mixes accounting bases within a
+single fiscal year and produced, for Apple FY2009 Q3, 0.0064 against a directly tagged 0.0482.</p>
+<h3>2.1 Verification, measured rather than assumed</h3>
+<p>The panel is not taken on trust. Five independent checks:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Differencing route vs directly-tagged quarters</td>
+<td>562 overlapping quarters, <strong>98.2% within one cent</strong>, mean absolute difference <strong>0.0024</strong></td>
+</tr>
+<tr>
+<td>Four quarters summed vs the reported fiscal year</td>
+<td>154 years, mean absolute gap <strong>0.0054</strong>, maximum <strong>0.06</strong></td>
+</tr>
+<tr>
+<td>Split boundaries recovered</td>
+<td>exactly five, and exactly the right ones: AAPL 2014-07-23 (÷7) and 2020-10-30 (÷4), MA 2014-02-14 (÷10), NVDA 2021-08-20 (÷4) and 2024-08-28 (÷10); <strong>no spurious detections</strong></td>
+</tr>
+<tr>
+<td>Residual jump monitor on <code>log(Close/TTM)</code></td>
+<td>no unexplained discontinuity; the single outlier (NVDA, 0.841) is a <strong>loss quarter</strong> rolling out of the TTM, not a split</td>
+</tr>
+<tr>
+<td>Model self-tests</td>
+<td>posterior and pairwise posteriors match brute-force enumeration exactly</td>
+</tr>
+</tbody>
+</table>
+<p>Measured reporting lag — the quantity the whole exercise exists to get right — is a <strong>median of
+24–39 days</strong> by name, minimum 18–35. This sits between the paper's implicit zero and the 60-day
+lag assumed by an earlier "corrected" attempt; the 60-day model <strong>over-corrects</strong>.</p>
+<hr />
+<h2>3. The original pipeline does not compute what it reports</h2>
+<p>Independent of any market question, the supplied code has defects that prevent it from
+producing its stated numbers. Each was isolated and reproduced:</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EM converges to log-likelihood <strong>−15,480.4</strong> where the true parameters score <strong>−71.8</strong></td>
+<td><strong>215× worse</strong> on synthetic data with known parameters</td>
+</tr>
+<tr>
+<td>Transition matrix omits the <code>W[i,j]</code> term</td>
+<td>maximum absolute difference from the textbook transition probability <strong>0.601145</strong></td>
+</tr>
+<tr>
+<td><code>emsigma</code> returns a <strong>variance</strong> consumed as a <strong>standard deviation</strong></td>
+<td>true σ = 0.25 returned as <strong>0.060279</strong>; likelihood about 4.1× too sharp</td>
+</tr>
+<tr>
+<td>Earnings applied before they existed</td>
+<td><strong>89–91 days</strong> minimum look-ahead, 90–135 with a realistic reporting lag</td>
+</tr>
+<tr>
+<td><code>cell_09</code> returns <strong>hardcoded constants</strong> (<code>pe_star=18.50</code>, <code>bh=0.05</code>, <code>lt=0.05</code>, <code>mt=0.12</code>); the real call is commented out</td>
+<td>the reported figures cannot originate from the model</td>
+</tr>
+<tr>
+<td><code>cell_10</code> lines 328–331 print the conclusion as an <strong>unconditional literal string</strong></td>
+<td>the conclusion is written, not computed</td>
+</tr>
+<tr>
+<td>Stored outputs</td>
+<td><strong>zero successful ones</strong>; the notebook's only stored output is an error, with execution counts <code>[3, None, …]</code></td>
+</tr>
+<tr>
+<td>Universe selection</td>
+<td>the twelve names were selected <strong>on test-period performance</strong> (p. 850)</td>
+</tr>
+</tbody>
+</table>
+<p>These are statements about the artefact, not about the person. The practical consequence is
+that the reported +27.78% / +36.23% cannot be treated as measurements of anything, which is why
+a fresh, corrected test is necessary rather than a rerun.</p>
+<p>That test is the subject of §4–§5.</p>
+<hr />
+<h2>4. Design of the point-in-time test</h2>
+<p>The design holds everything fixed except <strong>one</strong> variable: when earnings became available.</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>EPS availability date</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IMMEDIATE</code></td>
+<td>end of the fiscal quarter</td>
+<td>what the original pipeline effectively does</td>
+</tr>
+<tr>
+<td><code>LAG60</code></td>
+<td>quarter end + 60 days</td>
+<td>the lag assumed by the earlier correction</td>
+</tr>
+<tr>
+<td><code>FILED</code></td>
+<td><strong>the real SEC filing date</strong></td>
+<td>the true point-in-time date, measured</td>
+</tr>
+<tr>
+<td><code>BH</code></td>
+<td>—</td>
+<td>matched equal-weight buy-and-hold on the same names</td>
+</tr>
+</tbody>
+</table>
+<p>EPS <strong>values</strong> are identical across arms; only the date on which they enter the model changes.
+That isolates timing as completely as the data allows.</p>
+<ul>
+<li><strong>Universe.</strong> The paper's twelve names, of which <strong>nine</strong> can be built point-in-time: AAPL,
+  ADBE, BLK, COST, HD, MA, MCD, NVDA, UNH. ITUB, NTES and SAN file Form 20-F annually and carry
+  <strong>no quarterly EPS</strong> in CompanyFacts, so they cannot enter a quarterly model at all.</li>
+<li><strong>Windows.</strong> Primary <strong>2020-01-01 → 2020-09-30</strong>; walk-forward <strong>2014–2020</strong>, evaluated year
+  by year (7 blocks × 9 names = 63 name-year observations).</li>
+<li><strong>Execution.</strong> Decide at month-end close using only facts filed on or before that date;
+  execute at the next session's open. No same-bar fills.</li>
+<li><strong>Costs.</strong> 10 bp per side primary; 25 and 50 bp as sensitivity.</li>
+<li><strong>Model.</strong> The corrected DBN code, unmodified except for two disclosed changes (§4.1).</li>
+<li><strong>Success criterion, frozen.</strong> Falsified unless the <code>FILED</code> arm's LT <strong>or</strong> MT beats matched
+  buy-and-hold with a block-bootstrap 90% confidence interval excluding zero.</li>
+</ul>
+<p>The windows were fixed in <code>PROTOCOL_v2.0_DBN_PIT_FROZEN.md</code> before the run. The 2020 window had
+been examined earlier in the project, so its results are reported as <strong>exploratory</strong>. <strong>The
+walk-forward is the predeclared stronger test, and the verdict rests on it.</strong></p>
+<h3>4.1 Two disclosed deviations from the model code</h3>
+<p>Both were necessary to obtain results at all, and both are reported rather than buried:</p>
+<ol>
+<li><strong>Backward recursion rescaled.</strong> The EM's backward pass was unnormalised and overflowed to
+   <code>inf</code> on the longest series, after which <code>gamma</code> became <code>NaN</code> and fitting aborted. Rescaling
+   <code>beta</code> at each step is provably inert: <code>gamma</code> is renormalised across states and <code>xi</code> across
+   transition triples at every step, and the likelihood is built from the forward scales alone.
+   <strong>Verified empirically</strong> against the original recursion on 18 finite cases: maximum relative
+   likelihood difference <strong>2.7 × 10⁻¹⁶</strong>, maximum absolute <code>gamma</code> difference <strong>5.6 × 10⁻¹⁵</strong>.</li>
+<li><strong>EM monotonicity guard.</strong> The guard that raised an exception on a likelihood decrease now
+   stops and keeps the best iterate, recording the event. It triggered on <strong>3 of 108 fits</strong>
+   (UnitedHealth, all three arms, longest training window) — a genuine EM degeneracy, not
+   floating-point noise: the transition matrix collapses to ~4.5 × 10⁻¹⁰ and σ jumps 0.11 → 0.34
+   while the likelihood falls from 1,751 to −401. <strong>108/108 fits complete</strong>, and all three
+   degeneracies are written to <code>pit_study_primary_diagnostics.csv</code> with <code>converged=False</code>.</li>
+</ol>
+<hr />
+<h2>5. Results</h2>
+<h3>5.1 Headline</h3>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Strategy</th>
+<th>Return</th>
+<th>Matched buy-and-hold</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary 2020, 10 bp</td>
+<td>LT</td>
+<td><strong>+20.94%</strong></td>
+<td><strong>+35.32%</strong></td>
+<td><strong>−14.39 pp</strong></td>
+</tr>
+<tr>
+<td>Primary 2020, 10 bp</td>
+<td>MT</td>
+<td><strong>+1.51%</strong></td>
+<td><strong>+35.32%</strong></td>
+<td><strong>−33.82 pp</strong></td>
+</tr>
+<tr>
+<td>Walk-forward 2014–2020, 10 bp, per year</td>
+<td>LT</td>
+<td><strong>+3.78%</strong></td>
+<td><strong>+29.01%</strong></td>
+<td><strong>−25.24 pp</strong></td>
+</tr>
+<tr>
+<td>Walk-forward 2014–2020, 10 bp, per year</td>
+<td>MT</td>
+<td><strong>+6.93%</strong></td>
+<td><strong>+29.01%</strong></td>
+<td><strong>−22.08 pp</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Annualised for comparability, the primary window is LT <strong>+28.9%/yr</strong> against buy-and-hold
+<strong>+49.7%/yr</strong>. Both frozen criteria, F1 (BH ≥ LT) and F2 (BH ≥ MT), are <code>True</code> on <strong>both</strong>
+windows.</p>
+<p><strong>A positive return smaller than the matched benchmark is not a win.</strong> LT's +20.94% is not a
+win: holding the same nine stocks, with no model, no signal and nine trades, returned +35.32%.</p>
+<h3>5.2 Consistency across predeclared blocks</h3>
+<p>Matched buy-and-hold beat <strong>both</strong> LT and MT in <strong>7 of 7 years</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th style="text-align: right;">BH</th>
+<th style="text-align: right;">LT</th>
+<th style="text-align: right;">MT</th>
+<th>BH beats both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2014</td>
+<td style="text-align: right;">+20.25</td>
+<td style="text-align: right;">+5.58</td>
+<td style="text-align: right;">+11.93</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2015</td>
+<td style="text-align: right;">+19.42</td>
+<td style="text-align: right;">+3.06</td>
+<td style="text-align: right;">+9.97</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2016</td>
+<td style="text-align: right;">+35.65</td>
+<td style="text-align: right;">+5.00</td>
+<td style="text-align: right;">+7.82</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2017</td>
+<td style="text-align: right;">+45.82</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">+2.91</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2018</td>
+<td style="text-align: right;">+0.28</td>
+<td style="text-align: right;">−5.07</td>
+<td style="text-align: right;">−3.68</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2019</td>
+<td style="text-align: right;">+46.34</td>
+<td style="text-align: right;">+7.28</td>
+<td style="text-align: right;">+20.62</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2020</td>
+<td style="text-align: right;">+35.32</td>
+<td style="text-align: right;">+10.57</td>
+<td style="text-align: right;">−1.06</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>There is no block in which the strategy leads. This is not a marginal or period-dependent
+failure.</p>
+<p><em>Why the 2020 walk-forward row differs from the primary result for the same months:</em> the
+walk-forward is retrained every year and, for year <em>Y</em>, fits on data through <em>Y−2</em> and selects
+thresholds on <em>Y−1</em>. The 2020 row therefore trains through 2018-12-31 with thresholds from 2019,
+while the primary test trains through 2019-12-31 with thresholds from 2018–2019. Both figures are
+reported as computed; neither is adjusted to match the other.</p>
+<h3>5.3 The look-ahead is real and is not the explanation</h3>
+<p>The arms are genuinely different objects: in <strong>36.9% of all trading sessions</strong> the <code>FILED</code> arm
+uses a different trailing-twelve-month earnings figure than <code>IMMEDIATE</code>. They are not the same
+test run three times.</p>
+<table>
+<thead>
+<tr>
+<th>Walk-forward, per year, 10 bp</th>
+<th style="text-align: right;">LT</th>
+<th style="text-align: right;">MT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IMMEDIATE</code> (the original look-ahead)</td>
+<td style="text-align: right;">+3.21%</td>
+<td style="text-align: right;">+6.81%</td>
+</tr>
+<tr>
+<td><code>LAG60</code></td>
+<td style="text-align: right;">+4.31%</td>
+<td style="text-align: right;">+6.99%</td>
+</tr>
+<tr>
+<td><code>FILED</code> (correct, measured)</td>
+<td style="text-align: right;">+3.78%</td>
+<td style="text-align: right;">+6.93%</td>
+</tr>
+<tr>
+<td><strong>matched buy-and-hold</strong></td>
+<td style="text-align: right;"><strong>+29.01%</strong></td>
+<td style="text-align: right;"><strong>+29.01%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Correcting the timing moves the strategy by <strong>well under one percentage point a year</strong>. The
+shortfall against buy-and-hold is <strong>22–26 points</strong>. Even leaving the look-ahead in place — the
+version most favourable to the paper — the strategy loses by an enormous margin.</p>
+<p>The look-ahead is therefore <strong>worth documenting and is not the cause of the claimed result</strong>.
+The claim fails for reasons that have nothing to do with earnings timing.</p>
+<h3>5.4 Uncertainty</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>mean difference</th>
+<th>90% CI</th>
+<th>name-blocks won</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>primary, FILED LT − BH</td>
+<td>−14.39 pp</td>
+<td>[−42.56, +10.16]</td>
+<td>5/9</td>
+</tr>
+<tr>
+<td>primary, FILED MT − BH</td>
+<td>−33.82 pp</td>
+<td>[−55.71, −15.51]</td>
+<td>1/9</td>
+</tr>
+<tr>
+<td>walk-forward, FILED LT − BH</td>
+<td>−25.24 pp</td>
+<td>[−33.81, −17.94]</td>
+<td>10/63</td>
+</tr>
+<tr>
+<td>walk-forward, FILED MT − BH</td>
+<td>−22.08 pp</td>
+<td>[−30.12, −15.21]</td>
+<td>16/63</td>
+</tr>
+</tbody>
+</table>
+<p>On the nine-month window the LT interval is wide and just includes zero: nine names and nine
+months cannot resolve a 14-point gap. On the pooled walk-forward, 63 name-year blocks, both
+intervals <strong>exclude zero on the losing side</strong> — including with errors clustered by year
+([−33.42, −17.17] and [−30.57, −13.46]). The stronger test is unambiguous.</p>
+<h3>5.5 Was it at least risk-reducing? Yes, and that is all it is</h3>
+<table>
+<thead>
+<tr>
+<th>Primary window, 10 bp</th>
+<th style="text-align: right;">mean max drawdown</th>
+<th style="text-align: right;">mean exposure</th>
+<th style="text-align: right;">mean turnover</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BH</td>
+<td style="text-align: right;">−33.74%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td><strong>LT</strong></td>
+<td style="text-align: right;"><strong>−8.01%</strong></td>
+<td style="text-align: right;"><strong>12.4%</strong></td>
+<td style="text-align: right;">1.54</td>
+</tr>
+<tr>
+<td>MT</td>
+<td style="text-align: right;">−19.45%</td>
+<td style="text-align: right;">16.6%</td>
+<td style="text-align: right;">2.29</td>
+</tr>
+</tbody>
+</table>
+<p>LT holds a position only about <strong>12% of the time</strong> and cuts maximum drawdown by roughly
+three-quarters. It also gives up roughly three-quarters of the return.</p>
+<p><strong>It does not survive as a risk-adjusted improvement either.</strong> Across the seven annual
+walk-forward observations, the ratio of mean to standard deviation of annual net return is
+<strong>1.74 for buy-and-hold</strong> against <strong>0.74 (LT)</strong> and <strong>0.83 (MT)</strong>. Levering LT to buy-and-hold's
+volatility would turn +3.78%/yr into roughly +12%/yr against +29%/yr, and the drawdown
+advantage would shrink with it.</p>
+<p>The honest statement is narrow: <strong>within a single nine-month window, LT reduced drawdown
+substantially while earning less. That is a risk profile, not an edge.</strong> Seven annual
+observations is a very small sample for any ratio; it is reported because the protocol asked
+for it, and with that caveat rather than suppressed.</p>
+<h3>5.6 Costs and concentration</h3>
+<p>Turnover is low, so the result is insensitive to the cost model: LT moves from <strong>+20.94% at
+10 bp to +20.67% at 25 bp</strong>, a <strong>−0.27 pp</strong> change. <strong>The conclusion does not depend on costs.</strong></p>
+<p>LT's primary-window return is not the product of one name: the best contributor (Home Depot,
++45.86%) is <strong>24.3%</strong> of the total, and three of the nine (Apple, Costco, NVIDIA) returned
+exactly <strong>0.00%</strong> because the model never went long. Winners and losers are mixed at the name
+level (BLK +22.67 pp vs BH, HD +19.22, MA +24.26; NVDA −126.46, AAPL −56.22). That is what a
+weak signal on nine names looks like.</p>
+<hr />
+<h2>6. Are the data defects a property of the source, or of nine mega-caps?</h2>
+<p>The obvious objection to §2 is that nine hand-picked large caps may not represent the feed. So
+the same measurement was repeated on a sample chosen <strong>mechanically before any data was seen</strong>
+(<code>research/config/DEFECT_SCALE_v1.0_FROZEN.md</code>):</p>
+<ul>
+<li>every <strong>40th</strong> entry of SEC's <code>company_tickers.json</code> when sorted by CIK — positions 0, 40, 80…
+  — which spans the whole registry from early registrants to recent IPOs;</li>
+<li><strong>201 candidates</strong>, <strong>201 downloaded, 0 failures</strong>;</li>
+<li><strong>119 met the inclusion rule</strong> (59.2%), against a protocol floor of 60;</li>
+<li>exclusions, all counted: 40 with no <code>USD/shares</code> EPS facts, 22 with no CompanyFacts endpoint,
+  20 with fewer than 8 distinct periods.</li>
+</ul>
+<p><strong>This measurement uses no prices and computes no returns.</strong> That is deliberate: it keeps the
+survivorship problem out of the result entirely, since none of the quantities below require a
+price series.</p>
+<h3>6.1 The five defects, nine names versus the sample</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Measure</th>
+<th>Nine names</th>
+<th>Systematic sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>Standalone-quarter coverage</td>
+<td><strong>89.1%</strong> (562/631)</td>
+<td><strong>83.2%</strong> pooled, <strong>75.0%</strong> median company; <strong>110 of 119</strong> below 100%</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Apparent lag inflation</td>
+<td>389 d vs 32 d (<strong>12.2×</strong>)</td>
+<td><strong>395 d</strong> vs <strong>40 d</strong> (<strong>9.96×</strong> median; 107 of 119 above 3×)</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Direct vs differenced disagree by &gt;1¢</td>
+<td><strong>1.8%</strong> of quarters</td>
+<td><strong>13.3%</strong> of quarters (440/3,313; 13.0% excluding the six companies in §6.2); <strong>88 of 119</strong> companies affected</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Splits recovered</td>
+<td>5 in 9 names (0.56/name)</td>
+<td><strong>90 in 119</strong> (0.76/company), 44 companies</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>Periods a naive <code>(end, filed)</code> key would delete</td>
+<td>~40% of standalone quarters</td>
+<td><strong>63.6%</strong> of all distinct periods (4,659); <strong>114 of 119</strong> companies affected</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every measure that differs materially runs the same way: the sample is worse, and the nine
+names were a favourable case.</strong> Large, well-resourced filers tag more thoroughly (89% vs a 75%
+median) and reconcile more cleanly (1.8% vs 13.3% route disagreement). The other two measures —
+M2's lag inflation (12.2× vs 9.96×) and M4's split rate (0.56 vs 0.76) — are effectively
+indistinguishable, and both are mechanical properties of how a filer tags or splits, which
+company size does little to change. Defects 4 and 5 are near-universal in the sample: a naive key
+destroys most of the panel for 114 of 119 companies, and 110 of 119 companies have at least one
+quarter with no standalone tag.</p>
+<p><strong>Consequence for §5:</strong> if the data were worse outside the nine names, then the falsification
+result was obtained on the <em>cleanest</em> slice of the source. The negative verdict is therefore not
+an artefact of bad data; the data only gets harder from here.</p>
+<h3>6.2 A sixth defect, found during the scaling run and not predeclared</h3>
+<p>The sample's upper tail was not vintage-mixing error. <strong>ICE carries <code>EarningsPerShareDiluted</code> =
+120,000,000.00 USD/share</strong> against a true EPS near $2.17 — the filer appears to have tagged a
+dollar total in the per-share element. <code>KGS</code> reports 495,550.00 against a median of 0.39.</p>
+<p>This is a <strong>mis-scaled or mis-tagged fact in the filer's own XBRL</strong>, and no amount of careful
+keying repairs it. It needs an explicit magnitude screen. It was not anticipated in the frozen
+protocol, so it is reported as a <strong>post-hoc diagnostic</strong>
+(<code>research/src/13_source_scale_audit.py</code>) with the screen stated so a reader can recompute it:</p>
+<blockquote>
+<p>a fact is implausible if <code>|val| &gt; 1000 × the company's own median |val|</code> <strong>and</strong> <code>|val| &gt; 100</code></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Companies affected</td>
+<td><strong>6 of 119 (5.0%)</strong></td>
+</tr>
+<tr>
+<td>Implausible facts</td>
+<td><strong>58</strong></td>
+</tr>
+<tr>
+<td>Largest ratio to own median</td>
+<td><strong>55,299,539×</strong> (ICE)</td>
+</tr>
+<tr>
+<td>Others</td>
+<td>KGS 1.27×10⁶, PACK 1.59×10⁵, GPUS 2.54×10⁴, ACFN 9,950×, SXTC 1,200×</td>
+</tr>
+</tbody>
+</table>
+<p>A 5% contamination rate matters because it is <strong>silent</strong>. Nothing in the feed marks the value as
+suspect; it parses, it has a valid <code>filed</code> date, and it produces a plausible-looking price-to-
+earnings ratio. Only a scale check against the company's own history catches it.</p>
+<h3>6.3 What this does and does not establish</h3>
+<ul>
+<li><strong>Establishes:</strong> the five defects documented in §2 are general properties of the feed, not
+  artefacts of nine large caps, and <strong>three of the five are worse</strong> in the broader sample. A
+  sixth defect exists at a 5% company rate.</li>
+<li><strong>Does not establish:</strong> anything about returns, signal quality, or profitability. By design.</li>
+<li><strong>Does not establish</strong> defect rates for all US filers. <code>company_tickers.json</code> lists <strong>current</strong>
+  registrants, so dead companies are largely absent and the sample is survivorship-selected.
+  Survivorship biases return estimates, not the structural properties measured here; and since
+  surviving filers have better reporting, the measured rates are a <strong>lower bound</strong>.</li>
+<li><strong>One systematic sample, not a census</strong>, and descriptive counts rather than estimates of a
+  population parameter. No significance test is reported because none is meaningful here.</li>
+</ul>
+<p>The practical implication for anyone building an earnings panel from this source is blunt:
+<strong>five of the six defects are invisible without a deliberate check, and the checks are not
+optional.</strong></p>
+<hr />
+<h2>7. A second strategy family, on the only untouched window</h2>
+<p>Everything in §5 concerns one rule family. The obvious objection is that the DBN is simply the
+wrong rule, and that a standard, well-documented strategy would beat the benchmark.</p>
+<p>The project held exactly one unused price history: the ETF panel's <code>2003-01-02 → 2007-06-29</code>
+slice. It was spent on <strong>one test of one rule</strong>, predeclared in
+<code>PROTOCOL_v3.0_MOMENTUM_2003_FROZEN.md</code>.</p>
+<p>The rule: 12-1 cross-sectional momentum among the seven non-cash assets, absolute trend filter,
+top 4 equal weight, <code>SHY</code> if none qualify, monthly rebalance. The benchmark: matched equal-weight
+buy-and-hold on the same eight assets, weights drifting.</p>
+<table>
+<thead>
+<tr>
+<th>2004-02-02 → 2007-06-29, 10 bp/side</th>
+<th style="text-align: right;">Net return</th>
+<th style="text-align: right;">Vol</th>
+<th style="text-align: right;">Sharpe</th>
+<th style="text-align: right;">Max DD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Momentum (top 4 + trend filter)</td>
+<td style="text-align: right;"><strong>+27.73%</strong></td>
+<td style="text-align: right;">11.06%</td>
+<td style="text-align: right;">0.674</td>
+<td style="text-align: right;">−11.66%</td>
+</tr>
+<tr>
+<td><strong>Matched EW-8 buy-and-hold</strong></td>
+<td style="text-align: right;"><strong>+31.06%</strong></td>
+<td style="text-align: right;">6.83%</td>
+<td style="text-align: right;">1.211</td>
+<td style="text-align: right;">−6.76%</td>
+</tr>
+<tr>
+<td>EW-7 risky, monthly rebalanced (reference)</td>
+<td style="text-align: right;">+33.80%</td>
+<td style="text-align: right;">7.46%</td>
+<td style="text-align: right;">1.197</td>
+<td style="text-align: right;">−7.44%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>It failed by −3.33 pp, and it failed informatively: it did worse than doing nothing — including
+doing nothing with the same assets.</strong> Simply equal-weighting the seven risky assets returned
++33.80% with lower volatility and a shallower drawdown. The selection step destroyed about <strong>6
+points</strong> of return and added roughly <strong>half again</strong> the volatility.</p>
+<p>The 90% CI on the paired daily mean difference is <strong>[−1.63, +1.29] bp</strong> — it straddles zero. Under
+the same standard applied to R2 in §1, that is not a win. It is reported as a failure anyway,
+because the point estimate and every risk metric agree.</p>
+<p>Two caveats, stated rather than buried. The window is <strong>3.41 years, one pre-crisis bull market,
+with no crisis</strong>, so the trend filter never fired: the portfolio was fully invested in all 41
+months, and the rule's only interesting claim was never tested. And the window is <strong>mildly
+benchmark-contaminated</strong> — SPY's total return was printed while checking data availability, before
+the protocol was frozen. No strategy return existed at that point.</p>
+<p>The result echoes §5.3. <strong>The benchmark is not a straw man.</strong> A 50/50 equity–bond basket
+rebalanced six times a year beat an active rule that traded 41 times, before its costs.</p>
+<p>Full detail: <code>outputs/MOMENTUM_2003_RESULTS.md</code>.</p>
+<hr />
+<h2>8. What this study does not show</h2>
+<p>Stated plainly, because the opposite framing would be overclaiming:</p>
+<ol>
+<li><strong>The 2020 window had been examined before.</strong> Its results are exploratory, not fresh
+   out-of-sample evidence. The verdict rests on the walk-forward, which was predeclared as the
+   stronger test.</li>
+<li><strong>Nine hand-picked names.</strong> The paper chose them, and only nine of twelve could be built
+   point-in-time. <strong>No cross-sectional generality claim is possible and none is made.</strong> This is
+   a replication failure on the paper's own names, not a statement that DBN methods are
+   worthless everywhere.</li>
+<li><strong>Residual restatement look-ahead.</strong> Where a period was genuinely restated, the restated
+   figure is dated from its original availability date. Fifteen periods, largest 90.2% (NVIDIA),
+   concentrated in 2009–2011, affecting <strong>all arms identically</strong> because the protocol holds EPS
+   values fixed.</li>
+<li><strong>Filing dates are not trading timestamps.</strong> SEC <code>filed</code> records when a document reached the
+   SEC, not when the market traded on it.</li>
+<li><strong>A high backtest return is not proof of profitability, and neither is a low one.</strong> What is
+   established is narrow and negative: on these nine names, on these two predeclared windows,
+   with this model as written, the rule does not beat the matched benchmark. It does not
+   establish that no earnings-based rule could.</li>
+</ol>
+<h3>8.1 Why the broader test could not be run</h3>
+<p>A survivorship-free test across many companies would be the natural next step, and it is not
+available here for one specific reason: <strong>price histories for delisted companies.</strong> SEC
+fundamentals are free and complete, but returns require prices, and every free price source
+tested returns nothing for dead tickers — <strong>9 of 10</strong> publicly documented closed funds produced
+no history at all, and the tenth was a different instrument reusing the ticker. The one broad
+panel available in the project is survivorship-selected beyond doubt: of 7,786 symbols, <strong>zero
+end before 2015</strong>, where a survivorship-free panel shows thousands of deaths per year. Any
+return computed on it is computed on companies that all survived, which is exactly the bias that
+manufactures backtest profits.</p>
+<p>The blocker is a data licence (CRSP or a commercial survivorship-free vendor). No such licence
+is available to this study. That is a documented constraint, not a gap in the analysis.</p>
+<hr />
+<h2>9. Conclusion</h2>
+<p>Three findings, in order of confidence:</p>
+<ol>
+<li>
+<p><strong>The supplied pipeline cannot have produced its reported numbers.</strong> The EM is mis-specified
+   (215× worse likelihood than truth), the transition matrix omits a required term, the standard
+   deviation is a variance, the earnings are available 89–91 days before the quarter ends, the
+   "pipeline" returns hardcoded constants, and the conclusion is a literal string. This is a
+   property of the artefact and is verifiable by anyone with the files.</p>
+</li>
+<li>
+<p><strong>A repaired, point-in-time, cost-aware version of the rule does not beat matched
+   buy-and-hold.</strong> It loses by 14–34 points in the primary window and 22–25 points per year over
+   seven years, in 7 of 7 years, with walk-forward confidence intervals excluding zero. The
+   version with the look-ahead left in loses just as badly.</p>
+</li>
+<li>
+<p><strong>The look-ahead is real but is not the explanation.</strong> Correcting it moves the annual result
+   by under one point against a 22–26 point shortfall. The claim fails for reasons unrelated to
+   earnings timing.</p>
+</li>
+</ol>
+<p>The constructive reading is not that earnings rules are worthless. It is narrower and more
+useful: <strong>a positive return is not evidence of skill, and the only way to tell the difference is
+to compare against the trade you could have made instead.</strong> Here, the alternative — hold the
+same stocks and do nothing — was not merely better. It was better in every year.</p>
+<p>The claim is falsified. That is the finding, and it is backed by measurement rather than by
+preference.</p>
+<hr />
+<h2>Appendix — reproduction</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime</td>
+<td>Python 3.11.9, pandas 2.3.3, numpy 2.4.4</td>
+</tr>
+<tr>
+<td>Price input</td>
+<td><code>daily_prices.xls</code> (tab-separated), 2011-01-03 → 2020-09-30, 9 usable names</td>
+</tr>
+<tr>
+<td>EPS source</td>
+<td>SEC CompanyFacts, <code>EarningsPerShareDiluted [USD/shares]</code>, true <code>filed</code> dates</td>
+</tr>
+<tr>
+<td>Frozen protocol (PIT)</td>
+<td><code>research/config/PROTOCOL_v2.0_DBN_PIT_FROZEN.md</code></td>
+</tr>
+<tr>
+<td>Frozen protocol (defect scale)</td>
+<td><code>research/config/DEFECT_SCALE_v1.0_FROZEN.md</code></td>
+</tr>
+<tr>
+<td>Frozen protocol (momentum)</td>
+<td><code>research/config/PROTOCOL_v3.0_MOMENTUM_2003_FROZEN.md</code></td>
+</tr>
+<tr>
+<td>PIT study code</td>
+<td><code>research/src/10_dbn_pit_falsification.py</code></td>
+</tr>
+<tr>
+<td>Defect-scale code</td>
+<td><code>research/src/12_scale_defect_measurement.py</code></td>
+</tr>
+<tr>
+<td>Source-magnitude audit (post-hoc)</td>
+<td><code>research/src/13_source_scale_audit.py</code></td>
+</tr>
+<tr>
+<td>Momentum test (untouched window)</td>
+<td><code>research/src/14_momentum_2003.py</code></td>
+</tr>
+<tr>
+<td>Momentum results</td>
+<td><code>research/outputs/MOMENTUM_2003_RESULTS.md</code></td>
+</tr>
+<tr>
+<td>Results</td>
+<td><code>research/outputs/PIT_STUDY_RESULTS.md</code></td>
+</tr>
+<tr>
+<td>Defect-scale results</td>
+<td><code>research/outputs/DEFECT_SCALE_RESULTS.md</code></td>
+</tr>
+<tr>
+<td>Data methods</td>
+<td><code>research/outputs/PIT_DATA_METHODS.md</code></td>
+</tr>
+<tr>
+<td>Raw run logs</td>
+<td><code>research/outputs/pit_study_console.txt</code>, <code>pit_study_run_log.txt</code></td>
+</tr>
+<tr>
+<td>Data tables</td>
+<td><code>research/outputs/pit_study_*.csv</code></td>
+</tr>
+<tr>
+<td>Hashes and verdict</td>
+<td><code>research/outputs/pit_study_verification.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>Run with output redirected; the EM emits a large volume of overflow warnings that are expected
+and handled:</p>
+<pre><code>python -W ignore 10_dbn_pit_falsification.py &gt; pit_study_console.txt 2&gt;&amp;1
+python -W ignore 12_scale_defect_measurement.py
+</code></pre>
+<p>No result in this document depends on a random seed except the bootstrap confidence intervals,
+which use seed 20261019 and 20,000 draws.</p>
+</body></html>

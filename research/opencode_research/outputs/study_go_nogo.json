@@ -1,0 +1,78 @@
+{
+  "R1_EW": {
+    "sharpe": true,
+    "bh_sharpe": true,
+    "maxdd": true,
+    "bh_maxdd": true,
+    "cagr": true,
+    "bh_cagr": true,
+    "winrate": true,
+    "g1": false,
+    "g2": true,
+    "g3": false,
+    "g4": false,
+    "g5": false,
+    "ci": [
+      -0.2433788673143949,
+      0.24319624106502574
+    ],
+    "verdict": true
+  },
+  "R2_6040": {
+    "sharpe": true,
+    "bh_sharpe": true,
+    "maxdd": true,
+    "bh_maxdd": true,
+    "cagr": true,
+    "bh_cagr": true,
+    "winrate": true,
+    "g1": true,
+    "g2": true,
+    "g3": false,
+    "g4": false,
+    "g5": false,
+    "ci": [
+      -0.16408638893519892,
+      0.1902669988888739
+    ],
+    "verdict": true
+  },
+  "R3_IVOL": {
+    "sharpe": true,
+    "bh_sharpe": true,
+    "maxdd": true,
+    "bh_maxdd": true,
+    "cagr": true,
+    "bh_cagr": true,
+    "winrate": true,
+    "g1": false,
+    "g2": true,
+    "g3": false,
+    "g4": false,
+    "g5": false,
+    "ci": [
+      -0.364471390844034,
+      0.19167654751077362
+    ],
+    "verdict": true
+  },
+  "R4_MINVAR": {
+    "sharpe": true,
+    "bh_sharpe": true,
+    "maxdd": true,
+    "bh_maxdd": true,
+    "cagr": true,
+    "bh_cagr": true,
+    "winrate": true,
+    "g1": false,
+    "g2": true,
+    "g3": false,
+    "g4": false,
+    "g5": false,
+    "ci": [
+      -0.6200137253014258,
+      0.1673522227644451
+    ],
+    "verdict": true
+  }
+}
