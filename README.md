@@ -41,7 +41,6 @@ Codex's review package is under `research/codex/`: `RESEARCH_REVIEW_REPORT.md`, 
 5. Before describing the DBN study as strictly point-in-time or fully predeclared, disclose or reconcile the code/report differences documented in `PIT_STUDY_RESULTS.md`: latest restated EPS values are assigned first-filing dates, and the run covers 2014–2020 while the frozen protocol specifies 2012–2020.
 
 Some scripts retrieve data over the network and may depend on local packages or paths. Confirm dependencies and inputs before rerunning. No live trading or profitability claim is made by this repository.
-
 ## Data and redistribution
 
 The package includes 16 ETF price CSVs retrieved from Yahoo Finance and a public SEC ticker map. The project records provenance and hashes, but this repository does not assert that third-party data may be redistributed publicly. Check the source terms and your institution's rules before publishing the Git repository. The original instructor PDFs, EPS workbook, broad stock archive, and user-supplied CSV archive are not copied into this repository; see `inputs/README.md` for the source filenames and supplied locations. Those paths are machine-specific and should be replaced with appropriate relative paths or omitted before a public release.
